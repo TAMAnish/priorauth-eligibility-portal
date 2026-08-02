@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HealthRules Payer - Member Eligibility Inquiry</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-size: 12px; color: #12222e; background: #c9d4dc;
+  }
+  .app { max-width: 860px; margin: 0 auto; background: #eef2f5; min-height: 100vh; border-left: 1px solid #9fb0bd; border-right: 1px solid #9fb0bd; }
+  .titlebar { background: #1c4e6e; color: #fff; padding: 9px 14px; font-weight: bold; font-size: 13px; letter-spacing: .02em; }
+  .titlebar span { float: right; font-weight: normal; font-size: 11px; opacity: .85; }
+  .menubar { background: #dbe4ea; border-bottom: 1px solid #9fb0bd; padding: 5px 14px; font-size: 11px; color: #35586e; }
+  .menubar b { margin-right: 18px; font-weight: normal; border-bottom: 1px dotted #7d95a5; }
+  .screen-id { padding: 10px 14px 0; font-size: 11px; color: #5a7183; }
+  fieldset { margin: 12px 14px; border: 1px solid #9fb0bd; background: #fff; padding: 12px 14px 14px; }
+  legend { font-weight: bold; font-size: 11px; color: #1c4e6e; padding: 0 6px; text-transform: uppercase; letter-spacing: .06em; }
+  label { display: inline-block; width: 150px; color: #3d5566; }
+  input[type=text] {
+    font-family: inherit; font-size: 12px; padding: 4px 6px;
+    border: 1px solid #7d95a5; background: #fdfdf6; width: 220px;
+  }
+  input[type=text]:focus { outline: 2px solid #1c4e6e; outline-offset: -1px; }
+  button {
+    font-family: inherit; font-size: 12px; padding: 5px 16px; margin-left: 8px;
+    border: 1px solid #14405c; background: #2b6e97; color: #fff; cursor: pointer;
+  }
+  button:hover { background: #1c4e6e; }
+  button:focus-visible { outline: 2px solid #12222e; outline-offset: 2px; }
+  button.secondary { background: #7d95a5; border-color: #5a7183; }
+  table.detail { border-collapse: collapse; width: 100%; }
+  table.detail td { padding: 5px 8px; border-bottom: 1px solid #e2e9ee; vertical-align: top; }
+  table.detail td.k { width: 210px; color: #3d5566; }
+  table.detail td.v { font-weight: bold; }
+  .status { padding: 3px 9px; display: inline-block; font-weight: bold; font-size: 11px; }
+  .ok   { background: #d6ecd9; color: #1d5c2a; border: 1px solid #7fb389; }
+  .warn { background: #f6e3c9; color: #7a4c10; border: 1px solid #cda668; }
+  .err  { background: #f2d6d6; color: #7a1d1d; border: 1px solid #c08383; }
+  #resultPanel, #notFoundPanel { display: none; }
+  .footer { padding: 10px 14px 24px; font-size: 10px; color: #5a7183; }
+  .hint { font-size: 10px; color: #5a7183; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="titlebar">HealthRules Payer &mdash; Core Administration System <span>Terminal 04 &middot; User: UMREVIEW</span></div>
+  <div class="menubar"><b>File</b><b>Member</b><b>Claims</b><b>Benefits</b><b>Authorizations</b><b>Reports</b><b>Help</b></div>
+  <div class="screen-id">Screen ELG-0210 &mdash; Member Eligibility &amp; Benefits Inquiry</div>
+
+  <fieldset>
+    <legend>Inquiry</legend>
+    <label for="memberId">Member ID</label>
+    <input type="text" id="memberId" name="memberId" autocomplete="off" placeholder="PA-DEMO-1001">
+    <button id="searchBtn" type="button">Search</button>
+    <button id="clearBtn" type="button" class="secondary">Clear</button>
+    <div class="hint">Enter the member identifier exactly as printed on the authorization request.</div>
+  </fieldset>
+
+  <fieldset id="notFoundPanel">
+    <legend>Result</legend>
+    <span id="notFoundMessage" class="status err">No active member record located for the identifier supplied.</span>
+  </fieldset>
+
+  <fieldset id="resultPanel">
+    <legend>Member Record</legend>
+    <table class="detail">
+      <tr><td class="k">Eligibility Status</td><td class="v"><span id="eligibilityStatus" class="status ok">Active</span></td></tr>
+      <tr><td class="k">Member Name</td><td class="v" id="memberName">&mdash;</td></tr>
+      <tr><td class="k">Plan Name</td><td class="v" id="planName">&mdash;</td></tr>
+      <tr><td class="k">Product Line</td><td class="v" id="productLine">&mdash;</td></tr>
+      <tr><td class="k">Group Number</td><td class="v" id="groupNumber">&mdash;</td></tr>
+      <tr><td class="k">Network Status</td><td class="v" id="networkStatus">&mdash;</td></tr>
+      <tr><td class="k">Prior Auth Required</td><td class="v" id="priorAuthRequired">&mdash;</td></tr>
+      <tr><td class="k">Benefit Covered</td><td class="v" id="benefitCovered">&mdash;</td></tr>
+      <tr><td class="k">Deductible Remaining</td><td class="v" id="deductibleRemaining">&mdash;</td></tr>
+      <tr><td class="k">Coinsurance %</td><td class="v" id="coinsurancePercent">&mdash;</td></tr>
+      <tr><td class="k">Out of Pocket Remaining</td><td class="v" id="outOfPocketRemaining">&mdash;</td></tr>
+      <tr><td class="k">Benefit Riders</td><td class="v" id="benefitRiders">&mdash;</td></tr>
+      <tr><td class="k">Coverage Effective</td><td class="v" id="coverageEffectiveDate">&mdash;</td></tr>
+    </table>
+  </fieldset>
+
+  <div class="footer">
+    HealthRules Payer is a fictional core administration system created for demonstration purposes.
+    All member, plan and benefit data shown is invented. Not for clinical or coverage use.
+  </div>
+
+</div>
+
+<script>
+  var MEMBERS = {
+    "PA-DEMO-1001": {
+      memberName: "Maria Alvarez", eligibilityStatus: "Active",
+      planName: "Horizon Select PPO", productLine: "Commercial", groupNumber: "GRP-778201",
+      networkStatus: "In-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
+      deductibleRemaining: "450.00", coinsurancePercent: "20", outOfPocketRemaining: "2350.00",
+      benefitRiders: "None", coverageEffectiveDate: "01/01/2024"
+    },
+    "PA-DEMO-1002": {
+      memberName: "James Whitfield", eligibilityStatus: "Active",
+      planName: "Horizon Value HMO", productLine: "Commercial", groupNumber: "GRP-441907",
+      networkStatus: "In-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
+      deductibleRemaining: "1200.00", coinsurancePercent: "30", outOfPocketRemaining: "4100.00",
+      benefitRiders: "Bariatric Surgery Rider (Active, none used to date)", coverageEffectiveDate: "07/01/2023"
+    },
+    "PA-DEMO-1003": {
+      memberName: "Dana Kim", eligibilityStatus: "Active",
+      planName: "Horizon Select PPO", productLine: "Commercial", groupNumber: "GRP-778201",
+      networkStatus: "In-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
+      deductibleRemaining: "900.00", coinsurancePercent: "20", outOfPocketRemaining: "3600.00",
+      benefitRiders: "None", coverageEffectiveDate: "01/01/2025"
+    },
+    "PA-DEMO-1004": {
+      memberName: "Robert Chen", eligibilityStatus: "Active",
+      planName: "Horizon Value HMO", productLine: "Commercial", groupNumber: "GRP-441907",
+      networkStatus: "In-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
+      deductibleRemaining: "300.00", coinsurancePercent: "30", outOfPocketRemaining: "5200.00",
+      benefitRiders: "None", coverageEffectiveDate: "01/01/2022"
+    },
+    "PA-DEMO-1005": {
+      memberName: "Angela Brooks", eligibilityStatus: "Active",
+      planName: "Horizon Select PPO", productLine: "Commercial", groupNumber: "GRP-778201",
+      networkStatus: "Out-of-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
+      deductibleRemaining: "2500.00", coinsurancePercent: "40", outOfPocketRemaining: "6800.00",
+      benefitRiders: "Bariatric Surgery Rider (Active, none used to date)", coverageEffectiveDate: "03/01/2025"
+    },
+    "PA-DEMO-1006": {
+      memberName: "Thomas Nguyen", eligibilityStatus: "Active",
+      planName: "Horizon Select PPO", productLine: "Commercial", groupNumber: "GRP-441907",
+      networkStatus: "In-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
+      deductibleRemaining: "150.00", coinsurancePercent: "20", outOfPocketRemaining: "1900.00",
+      benefitRiders: "None", coverageEffectiveDate: "06/01/2021"
+    }
+  };
+
+  function setText(id, value) {
+    document.getElementById(id).textContent = value;
+  }
+
+  function search() {
+    var raw = document.getElementById("memberId").value || "";
+    var key = raw.trim().toUpperCase();
+    var rec = MEMBERS[key];
+    var result = document.getElementById("resultPanel");
+    var notFound = document.getElementById("notFoundPanel");
+
+    if (!rec) {
+      result.style.display = "none";
+      notFound.style.display = "block";
+      return;
+    }
+
+    notFound.style.display = "none";
+    setText("memberName", rec.memberName);
+    setText("eligibilityStatus", rec.eligibilityStatus);
+    setText("planName", rec.planName);
+    setText("productLine", rec.productLine);
+    setText("groupNumber", rec.groupNumber);
+    setText("networkStatus", rec.networkStatus);
+    setText("priorAuthRequired", rec.priorAuthRequired);
+    setText("benefitCovered", rec.benefitCovered);
+    setText("deductibleRemaining", rec.deductibleRemaining);
+    setText("coinsurancePercent", rec.coinsurancePercent);
+    setText("outOfPocketRemaining", rec.outOfPocketRemaining);
+    setText("benefitRiders", rec.benefitRiders);
+    setText("coverageEffectiveDate", rec.coverageEffectiveDate);
+    result.style.display = "block";
+  }
+
+  function clearForm() {
+    document.getElementById("memberId").value = "";
+    document.getElementById("resultPanel").style.display = "none";
+    document.getElementById("notFoundPanel").style.display = "none";
+    document.getElementById("memberId").focus();
+  }
+
+  document.getElementById("searchBtn").addEventListener("click", search);
+  document.getElementById("clearBtn").addEventListener("click", clearForm);
+  document.getElementById("memberId").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { search(); }
+  });
+</script>
+</body>
+</html>
