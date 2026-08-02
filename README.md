@@ -27,6 +27,8 @@ Selectors are stable and are the contract between this page and the automation �
 
 **Input** — `memberId`, `searchBtn`, `clearBtn`
 
+**Inquiry status** (`inquiryStatus`) — always visible, always updated: `READY` before any search, `RECORD FOUND` or `NO RECORD FOUND` after one. This is the element automation should branch on. The result/not-found panels use `display:none`, which UI automation does not reliably see as hidden, so panel visibility is NOT a dependable signal. Every search also resets the 13 result cells to `—` first, so a prior member's values can never be read as the current one's.
+
 **Result panel** (`resultPanel`) — `eligibilityStatus`, `memberName`, `planName`, `productLine`, `groupNumber`, `networkStatus`, `priorAuthRequired`, `benefitCovered`, `deductibleRemaining`, `coinsurancePercent`, `outOfPocketRemaining`, `benefitRiders`, `coverageEffectiveDate`
 
 **Not-found panel** (`notFoundPanel`) — `notFoundMessage`

@@ -43,6 +43,8 @@
   #resultPanel, #notFoundPanel { display: none; }
   .footer { padding: 10px 14px 24px; font-size: 10px; color: #5a7183; }
   .hint { font-size: 10px; color: #5a7183; margin-top: 8px; }
+  .inquiry-status { margin-top: 10px; padding-top: 8px; border-top: 1px dotted #c3cfd8; font-size: 11px; color: #3d5566; }
+  .inquiry-status span { font-weight: bold; letter-spacing: .04em; color: #1c4e6e; }
 </style>
 </head>
 <body>
@@ -59,6 +61,7 @@
     <button id="searchBtn" type="button">Search</button>
     <button id="clearBtn" type="button" class="secondary">Clear</button>
     <div class="hint">Enter the member identifier exactly as printed on the authorization request.</div>
+    <div class="inquiry-status">Inquiry status: <span id="inquiryStatus">READY</span></div>
   </fieldset>
 
   <fieldset id="notFoundPanel">
@@ -69,7 +72,7 @@
   <fieldset id="resultPanel">
     <legend>Member Record</legend>
     <table class="detail">
-      <tr><td class="k">Eligibility Status</td><td class="v"><span id="eligibilityStatus" class="status ok">Active</span></td></tr>
+      <tr><td class="k">Eligibility Status</td><td class="v"><span id="eligibilityStatus" class="status ok">&mdash;</span></td></tr>
       <tr><td class="k">Member Name</td><td class="v" id="memberName">&mdash;</td></tr>
       <tr><td class="k">Plan Name</td><td class="v" id="planName">&mdash;</td></tr>
       <tr><td class="k">Product Line</td><td class="v" id="productLine">&mdash;</td></tr>
@@ -138,8 +141,20 @@
     }
   };
 
+  var RESULT_FIELDS = [
+    "eligibilityStatus", "memberName", "planName", "productLine", "groupNumber",
+    "networkStatus", "priorAuthRequired", "benefitCovered", "deductibleRemaining",
+    "coinsurancePercent", "outOfPocketRemaining", "benefitRiders", "coverageEffectiveDate"
+  ];
+
   function setText(id, value) {
     document.getElementById(id).textContent = value;
+  }
+
+  function resetResultFields() {
+    for (var i = 0; i < RESULT_FIELDS.length; i++) {
+      setText(RESULT_FIELDS[i], "—");
+    }
   }
 
   function search() {
@@ -149,13 +164,19 @@
     var result = document.getElementById("resultPanel");
     var notFound = document.getElementById("notFoundPanel");
 
+    // Every inquiry starts from a clean record area so a prior member's values
+    // can never be mistaken for the current one.
+    resetResultFields();
+
     if (!rec) {
       result.style.display = "none";
       notFound.style.display = "block";
+      setText("inquiryStatus", "NO RECORD FOUND");
       return;
     }
 
     notFound.style.display = "none";
+    setText("inquiryStatus", "RECORD FOUND");
     setText("memberName", rec.memberName);
     setText("eligibilityStatus", rec.eligibilityStatus);
     setText("planName", rec.planName);
@@ -176,6 +197,8 @@
     document.getElementById("memberId").value = "";
     document.getElementById("resultPanel").style.display = "none";
     document.getElementById("notFoundPanel").style.display = "none";
+    resetResultFields();
+    setText("inquiryStatus", "READY");
     document.getElementById("memberId").focus();
   }
 
