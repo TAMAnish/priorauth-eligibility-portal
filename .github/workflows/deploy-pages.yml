@@ -34,3 +34,8 @@ jobs:
           path: '.'
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          # GitHub's backend has been reaching deployment_in_progress and then
+          # taking longer than the action's 10 minute default, which aborts a
+          # deploy that was actually working. 30 minutes rides it out.
+          timeout: 1800000
