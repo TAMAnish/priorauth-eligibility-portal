@@ -19,20 +19,33 @@ deliberate: the automation reaches the same decision whichever payer's form it r
 
 ### Complete forms — `PA-DEMO-1001` … `PA-DEMO-1030`
 
-| Patient | Scenario | Plan | Rider | Cigna | Humana | Kaiser | Elevance | UHC |
-|---|---|---|---|---|---|---|---|---|
-| Maria Alvarez | S1 knee, criteria met | Horizon Select PPO | None | `1001` | `1007` | `1013` | `1019` | `1025` |
-| Douglas Whitfield | S1 knee, insufficient therapy | Horizon Value HMO | None | `1002` | `1008` | `1014` | `1020` | `1026` |
-| Angela Ferreira | S2 bariatric, 6 months supervised | Horizon Select PPO | Bariatric Surgery | `1003` | `1009` | `1015` | `1021` | `1027` |
-| Terrence Okafor | S2 bariatric, BMI below threshold | Horizon Value HMO | Bariatric Surgery | `1004` | `1010` | `1016` | `1022` | `1028` |
-| Victor Salinas | S3 MRI, red flag findings | Horizon Select PPO | None | `1005` | `1011` | `1017` | `1023` | `1029` |
-| Claire Bennington | S3 MRI, missing diagnosis code | Horizon Value HMO | None | `1006` | `1012` | `1018` | `1024` | `1030` |
+| Patient | Scenario | Plan | Network | Rider | Cigna | Humana | Kaiser | Elevance | UHC |
+|---|---|---|---|---|---|---|---|---|---|
+| Maria Alvarez | S1 knee, criteria met | Horizon Select PPO | In-Network | None | `1001` | `1007` | `1013` | `1019` | `1025` |
+| Douglas Whitfield | S1 knee, insufficient therapy | Horizon Select PPO | **Out-of-Network** | None | `1002` | `1008` | `1014` | `1020` | `1026` |
+| Angela Ferreira | S2 bariatric, 6 months supervised | Horizon Select PPO | In-Network | Bariatric Surgery | `1003` | `1009` | `1015` | `1021` | `1027` |
+| Terrence Okafor | S2 bariatric, BMI below threshold | Horizon Value HMO | In-Network | Bariatric Surgery | `1004` | `1010` | `1016` | `1022` | `1028` |
+| Victor Salinas | S3 MRI, red flag findings | Horizon Select PPO | In-Network | None | `1005` | `1011` | `1017` | `1023` | `1029` |
+| Claire Bennington | S3 MRI, missing diagnosis code | Horizon Value HMO | In-Network | None | `1006` | `1012` | `1018` | `1024` | `1030` |
 
 Prefix each with `PA-DEMO-`. The group number is `GRP-78` + the four-digit ID
 (`PA-DEMO-1019` → `GRP-78019`), matching what that payer's form prints.
 
-All six are **Active** and **In-Network**, so eligibility is never the reason a
-request fails — the NEG scenarios are denied on clinical criteria alone.
+All six are **Active**, so eligibility itself never fails — the NEG scenarios are
+denied on clinical criteria.
+
+**Douglas Whitfield** is the out-of-network case, on all five of his IDs. He is
+still `benefitCovered: Yes`, at the out-of-network cost share (40% coinsurance,
+3000.00 deductible remaining), so the network status is something the automation
+can observe and act on without becoming the reason his request is denied — that
+is still the insufficient conservative therapy his scenario tests. He is on the
+PPO rather than the HMO for the same reason: an HMO would not cover out-of-network
+care at all, which would move the denial from clinical criteria to coverage.
+
+He is the right patient to carry this flag because his form is fully populated —
+it extracts cleanly and reaches this screen. Claire Bennington's S3-NEG form has a
+blank ICD-10 code and fails validation earlier, so a network flag on her record
+might never be read.
 
 ### Incomplete forms — `PA-DEMO-2001` … `PA-DEMO-2008`
 

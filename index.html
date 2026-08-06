@@ -110,11 +110,15 @@
       deductibleRemaining: "450.00", coinsurancePercent: "20", outOfPocketRemaining: "2350.00",
       benefitRiders: "None", coverageEffectiveDate: "01/01/2024"
     },
+    // The one out-of-network member. A PPO, because an HMO would not cover
+    // out-of-network care at all and that would deny the request on coverage
+    // rather than on the clinical criteria his scenario is built to test.
+    // Covered, but at the out-of-network cost share.
     whitfield: {
       memberName: "Douglas Whitfield", dateOfBirth: "11/02/1965", eligibilityStatus: "Active",
-      planName: "Horizon Value HMO", productLine: "Commercial",
-      networkStatus: "In-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
-      deductibleRemaining: "1200.00", coinsurancePercent: "30", outOfPocketRemaining: "4100.00",
+      planName: "Horizon Select PPO", productLine: "Commercial",
+      networkStatus: "Out-of-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
+      deductibleRemaining: "3000.00", coinsurancePercent: "40", outOfPocketRemaining: "7500.00",
       benefitRiders: "None", coverageEffectiveDate: "07/01/2023"
     },
     ferreira: {
