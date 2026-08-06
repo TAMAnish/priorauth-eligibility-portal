@@ -12,14 +12,47 @@ https://tamanish.github.io/priorauth-eligibility-portal/
 
 Enter a member ID and press **Search** (or Enter). Any unrecognised ID shows the not-found panel.
 
-| Member ID | Member | Plan | Network |
-|---|---|---|---|
-| `PA-DEMO-1001` | Maria Alvarez | Horizon Select PPO | In-Network |
-| `PA-DEMO-1002` | James Whitfield | Horizon Value HMO | In-Network |
-| `PA-DEMO-1003` | Dana Kim | Horizon Select PPO | In-Network |
-| `PA-DEMO-1004` | Robert Chen | Horizon Value HMO | In-Network |
-| `PA-DEMO-1005` | Angela Brooks | Horizon Select PPO | Out-of-Network |
-| `PA-DEMO-1006` | Thomas Nguyen | Horizon Select PPO | In-Network |
+There is one member record for every sample prior authorization form. Each payer's
+form issues the same patient a different member ID, so five IDs resolve to the same
+person and the same benefit design — only the group number changes. That is
+deliberate: the automation reaches the same decision whichever payer's form it read.
+
+### Complete forms — `PA-DEMO-1001` … `PA-DEMO-1030`
+
+| Patient | Scenario | Plan | Rider | Cigna | Humana | Kaiser | Elevance | UHC |
+|---|---|---|---|---|---|---|---|---|
+| Maria Alvarez | S1 knee, criteria met | Horizon Select PPO | None | `1001` | `1007` | `1013` | `1019` | `1025` |
+| Douglas Whitfield | S1 knee, insufficient therapy | Horizon Value HMO | None | `1002` | `1008` | `1014` | `1020` | `1026` |
+| Angela Ferreira | S2 bariatric, 6 months supervised | Horizon Select PPO | Bariatric Surgery | `1003` | `1009` | `1015` | `1021` | `1027` |
+| Terrence Okafor | S2 bariatric, BMI below threshold | Horizon Value HMO | Bariatric Surgery | `1004` | `1010` | `1016` | `1022` | `1028` |
+| Victor Salinas | S3 MRI, red flag findings | Horizon Select PPO | None | `1005` | `1011` | `1017` | `1023` | `1029` |
+| Claire Bennington | S3 MRI, missing diagnosis code | Horizon Value HMO | None | `1006` | `1012` | `1018` | `1024` | `1030` |
+
+Prefix each with `PA-DEMO-`. The group number is `GRP-78` + the four-digit ID
+(`PA-DEMO-1019` → `GRP-78019`), matching what that payer's form prints.
+
+All six are **Active** and **In-Network**, so eligibility is never the reason a
+request fails — the NEG scenarios are denied on clinical criteria alone.
+
+### Incomplete forms — `PA-DEMO-2001` … `PA-DEMO-2008`
+
+All eight belong to **Rosalind Achebe** (Horizon Select PPO, Active, In-Network),
+group `GRP-79` + the ID. They back the fixtures in `PriorAuth_Test_Forms_Incomplete`:
+
+| Member ID | Form | Missing field |
+|---|---|---|
+| `PA-DEMO-2001` | Cigna | member ID |
+| `PA-DEMO-2002` | Humana | member name |
+| `PA-DEMO-2003` | Kaiser | date of birth |
+| `PA-DEMO-2004` | Elevance | provider NPI |
+| `PA-DEMO-2005` | UnitedHealthcare | CPT code |
+| `PA-DEMO-2006` | Cigna | ICD code |
+| `PA-DEMO-2007` | Humana | start date |
+| `PA-DEMO-2008` | Kaiser | multiple fields |
+
+`2001` and `2008` are the two forms whose member ID is itself missing, so nothing
+can be extracted to look them up — the records exist only to keep the ID range
+contiguous. Those two cases should escalate before ever reaching this screen.
 
 ## Element IDs for automation
 
@@ -27,9 +60,11 @@ Selectors are stable and are the contract between this page and the automation �
 
 **Input** — `memberId`, `searchBtn`, `clearBtn`
 
-**Inquiry status** (`inquiryStatus`) — always visible, always updated: `READY` before any search, `RECORD FOUND` or `NO RECORD FOUND` after one. This is the element automation should branch on. The result/not-found panels use `display:none`, which UI automation does not reliably see as hidden, so panel visibility is NOT a dependable signal. Every search also resets the 13 result cells to `—` first, so a prior member's values can never be read as the current one's.
+**Inquiry status** (`inquiryStatus`) — always visible, always updated: `READY` before any search, `RECORD FOUND` or `NO RECORD FOUND` after one. This is the element automation should branch on. The result/not-found panels use `display:none`, which UI automation does not reliably see as hidden, so panel visibility is NOT a dependable signal. Every search also resets the 14 result cells to `—` first, so a prior member's values can never be read as the current one's.
 
-**Result panel** (`resultPanel`) — `eligibilityStatus`, `memberName`, `planName`, `productLine`, `groupNumber`, `networkStatus`, `priorAuthRequired`, `benefitCovered`, `deductibleRemaining`, `coinsurancePercent`, `outOfPocketRemaining`, `benefitRiders`, `coverageEffectiveDate`
+**Result panel** (`resultPanel`) — `eligibilityStatus`, `memberName`, `dateOfBirth`, `planName`, `productLine`, `groupNumber`, `networkStatus`, `priorAuthRequired`, `benefitCovered`, `deductibleRemaining`, `coinsurancePercent`, `outOfPocketRemaining`, `benefitRiders`, `coverageEffectiveDate`
+
+`dateOfBirth` is returned in `MM/DD/YYYY` regardless of how the source form printed it — the payer forms use five different date formats, so compare against a normalised value.
 
 **Not-found panel** (`notFoundPanel`) — `notFoundMessage`
 

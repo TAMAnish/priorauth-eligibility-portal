@@ -74,6 +74,7 @@
     <table class="detail">
       <tr><td class="k">Eligibility Status</td><td class="v"><span id="eligibilityStatus" class="status ok">&mdash;</span></td></tr>
       <tr><td class="k">Member Name</td><td class="v" id="memberName">&mdash;</td></tr>
+      <tr><td class="k">Date of Birth</td><td class="v" id="dateOfBirth">&mdash;</td></tr>
       <tr><td class="k">Plan Name</td><td class="v" id="planName">&mdash;</td></tr>
       <tr><td class="k">Product Line</td><td class="v" id="productLine">&mdash;</td></tr>
       <tr><td class="k">Group Number</td><td class="v" id="groupNumber">&mdash;</td></tr>
@@ -96,53 +97,123 @@
 </div>
 
 <script>
-  var MEMBERS = {
-    "PA-DEMO-1001": {
-      memberName: "Maria Alvarez", eligibilityStatus: "Active",
-      planName: "Horizon Select PPO", productLine: "Commercial", groupNumber: "GRP-778201",
+  // One member record exists for every sample authorization form. Each payer's
+  // form issues the same patient a different member ID, so several IDs resolve to
+  // the same person and the same benefit design — only the group number differs.
+  // Benefits are deliberately identical across a patient's IDs so the automation
+  // reaches the same decision whichever payer's form it read.
+  var PEOPLE = {
+    alvarez: {
+      memberName: "Maria Alvarez", dateOfBirth: "03/14/1958", eligibilityStatus: "Active",
+      planName: "Horizon Select PPO", productLine: "Commercial",
       networkStatus: "In-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
       deductibleRemaining: "450.00", coinsurancePercent: "20", outOfPocketRemaining: "2350.00",
       benefitRiders: "None", coverageEffectiveDate: "01/01/2024"
     },
-    "PA-DEMO-1002": {
-      memberName: "James Whitfield", eligibilityStatus: "Active",
-      planName: "Horizon Value HMO", productLine: "Commercial", groupNumber: "GRP-441907",
+    whitfield: {
+      memberName: "Douglas Whitfield", dateOfBirth: "11/02/1965", eligibilityStatus: "Active",
+      planName: "Horizon Value HMO", productLine: "Commercial",
       networkStatus: "In-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
       deductibleRemaining: "1200.00", coinsurancePercent: "30", outOfPocketRemaining: "4100.00",
-      benefitRiders: "Bariatric Surgery Rider (Active, none used to date)", coverageEffectiveDate: "07/01/2023"
+      benefitRiders: "None", coverageEffectiveDate: "07/01/2023"
     },
-    "PA-DEMO-1003": {
-      memberName: "Dana Kim", eligibilityStatus: "Active",
-      planName: "Horizon Select PPO", productLine: "Commercial", groupNumber: "GRP-778201",
+    ferreira: {
+      memberName: "Angela Ferreira", dateOfBirth: "06/27/1982", eligibilityStatus: "Active",
+      planName: "Horizon Select PPO", productLine: "Commercial",
       networkStatus: "In-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
       deductibleRemaining: "900.00", coinsurancePercent: "20", outOfPocketRemaining: "3600.00",
-      benefitRiders: "None", coverageEffectiveDate: "01/01/2025"
+      benefitRiders: "Bariatric Surgery Rider (Active, none used to date)", coverageEffectiveDate: "01/01/2025"
     },
-    "PA-DEMO-1004": {
-      memberName: "Robert Chen", eligibilityStatus: "Active",
-      planName: "Horizon Value HMO", productLine: "Commercial", groupNumber: "GRP-441907",
+    okafor: {
+      memberName: "Terrence Okafor", dateOfBirth: "01/09/1988", eligibilityStatus: "Active",
+      planName: "Horizon Value HMO", productLine: "Commercial",
       networkStatus: "In-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
       deductibleRemaining: "300.00", coinsurancePercent: "30", outOfPocketRemaining: "5200.00",
-      benefitRiders: "None", coverageEffectiveDate: "01/01/2022"
+      benefitRiders: "Bariatric Surgery Rider (Active, none used to date)", coverageEffectiveDate: "01/01/2022"
     },
-    "PA-DEMO-1005": {
-      memberName: "Angela Brooks", eligibilityStatus: "Active",
-      planName: "Horizon Select PPO", productLine: "Commercial", groupNumber: "GRP-778201",
-      networkStatus: "Out-of-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
-      deductibleRemaining: "2500.00", coinsurancePercent: "40", outOfPocketRemaining: "6800.00",
-      benefitRiders: "Bariatric Surgery Rider (Active, none used to date)", coverageEffectiveDate: "03/01/2025"
-    },
-    "PA-DEMO-1006": {
-      memberName: "Thomas Nguyen", eligibilityStatus: "Active",
-      planName: "Horizon Select PPO", productLine: "Commercial", groupNumber: "GRP-441907",
+    salinas: {
+      memberName: "Victor Salinas", dateOfBirth: "09/21/1970", eligibilityStatus: "Active",
+      planName: "Horizon Select PPO", productLine: "Commercial",
       networkStatus: "In-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
       deductibleRemaining: "150.00", coinsurancePercent: "20", outOfPocketRemaining: "1900.00",
       benefitRiders: "None", coverageEffectiveDate: "06/01/2021"
+    },
+    bennington: {
+      memberName: "Claire Bennington", dateOfBirth: "04/05/1977", eligibilityStatus: "Active",
+      planName: "Horizon Value HMO", productLine: "Commercial",
+      networkStatus: "In-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
+      deductibleRemaining: "2500.00", coinsurancePercent: "40", outOfPocketRemaining: "6800.00",
+      benefitRiders: "None", coverageEffectiveDate: "03/01/2025"
+    },
+    achebe: {
+      memberName: "Rosalind Achebe", dateOfBirth: "02/18/1961", eligibilityStatus: "Active",
+      planName: "Horizon Select PPO", productLine: "Commercial",
+      networkStatus: "In-Network", priorAuthRequired: "Yes", benefitCovered: "Yes",
+      deductibleRemaining: "750.00", coinsurancePercent: "20", outOfPocketRemaining: "3100.00",
+      benefitRiders: "None", coverageEffectiveDate: "09/01/2022"
     }
   };
 
+  // Member ID -> [patient, group number exactly as printed on that payer's form].
+  // 1001-1006 Cigna, 1007-1012 Humana, 1013-1018 Kaiser Permanente,
+  // 1019-1024 Elevance Health, 1025-1030 UnitedHealthcare.
+  // 2001-2008 back the deliberately incomplete forms.
+  var MEMBER_INDEX = {
+    "PA-DEMO-1001": ["alvarez",    "GRP-78001"],
+    "PA-DEMO-1002": ["whitfield",  "GRP-78002"],
+    "PA-DEMO-1003": ["ferreira",   "GRP-78003"],
+    "PA-DEMO-1004": ["okafor",     "GRP-78004"],
+    "PA-DEMO-1005": ["salinas",    "GRP-78005"],
+    "PA-DEMO-1006": ["bennington", "GRP-78006"],
+    "PA-DEMO-1007": ["alvarez",    "GRP-78007"],
+    "PA-DEMO-1008": ["whitfield",  "GRP-78008"],
+    "PA-DEMO-1009": ["ferreira",   "GRP-78009"],
+    "PA-DEMO-1010": ["okafor",     "GRP-78010"],
+    "PA-DEMO-1011": ["salinas",    "GRP-78011"],
+    "PA-DEMO-1012": ["bennington", "GRP-78012"],
+    "PA-DEMO-1013": ["alvarez",    "GRP-78013"],
+    "PA-DEMO-1014": ["whitfield",  "GRP-78014"],
+    "PA-DEMO-1015": ["ferreira",   "GRP-78015"],
+    "PA-DEMO-1016": ["okafor",     "GRP-78016"],
+    "PA-DEMO-1017": ["salinas",    "GRP-78017"],
+    "PA-DEMO-1018": ["bennington", "GRP-78018"],
+    "PA-DEMO-1019": ["alvarez",    "GRP-78019"],
+    "PA-DEMO-1020": ["whitfield",  "GRP-78020"],
+    "PA-DEMO-1021": ["ferreira",   "GRP-78021"],
+    "PA-DEMO-1022": ["okafor",     "GRP-78022"],
+    "PA-DEMO-1023": ["salinas",    "GRP-78023"],
+    "PA-DEMO-1024": ["bennington", "GRP-78024"],
+    "PA-DEMO-1025": ["alvarez",    "GRP-78025"],
+    "PA-DEMO-1026": ["whitfield",  "GRP-78026"],
+    "PA-DEMO-1027": ["ferreira",   "GRP-78027"],
+    "PA-DEMO-1028": ["okafor",     "GRP-78028"],
+    "PA-DEMO-1029": ["salinas",    "GRP-78029"],
+    "PA-DEMO-1030": ["bennington", "GRP-78030"],
+    "PA-DEMO-2001": ["achebe",     "GRP-79001"],
+    "PA-DEMO-2002": ["achebe",     "GRP-79002"],
+    "PA-DEMO-2003": ["achebe",     "GRP-79003"],
+    "PA-DEMO-2004": ["achebe",     "GRP-79004"],
+    "PA-DEMO-2005": ["achebe",     "GRP-79005"],
+    "PA-DEMO-2006": ["achebe",     "GRP-79006"],
+    "PA-DEMO-2007": ["achebe",     "GRP-79007"],
+    "PA-DEMO-2008": ["achebe",     "GRP-79008"]
+  };
+
+  var MEMBERS = {};
+  (function buildMembers() {
+    for (var id in MEMBER_INDEX) {
+      if (!MEMBER_INDEX.hasOwnProperty(id)) { continue; }
+      var person = PEOPLE[MEMBER_INDEX[id][0]];
+      var rec = { groupNumber: MEMBER_INDEX[id][1] };
+      for (var field in person) {
+        if (person.hasOwnProperty(field)) { rec[field] = person[field]; }
+      }
+      MEMBERS[id] = rec;
+    }
+  })();
+
   var RESULT_FIELDS = [
-    "eligibilityStatus", "memberName", "planName", "productLine", "groupNumber",
+    "eligibilityStatus", "memberName", "dateOfBirth", "planName", "productLine", "groupNumber",
     "networkStatus", "priorAuthRequired", "benefitCovered", "deductibleRemaining",
     "coinsurancePercent", "outOfPocketRemaining", "benefitRiders", "coverageEffectiveDate"
   ];
@@ -178,6 +249,7 @@
     notFound.style.display = "none";
     setText("inquiryStatus", "RECORD FOUND");
     setText("memberName", rec.memberName);
+    setText("dateOfBirth", rec.dateOfBirth);
     setText("eligibilityStatus", rec.eligibilityStatus);
     setText("planName", rec.planName);
     setText("productLine", rec.productLine);
